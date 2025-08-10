@@ -1,0 +1,9 @@
+# Caddyfile
+
+app1.your-domain.com {
+    reverse_proxy app-one-webapp:8000
+}
+
+app2.your-domain.com {
+    reverse_proxy app-two-webapp:8000
+}

@@ -1,0 +1,36 @@
+#docker-compose.yml
+version: '3.8'
+
+services:
+  # Caddy 服務：我們的 HTTPS 流量入口
+  caddy:
+    image: caddy:2
+    container_name: caddy-proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # 將我們的 Caddyfile 掛載到容器中
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      # 掛載 volume 來永久保存 Caddy 取得的 SSL 憑證
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # 第一個 FastAPI 應用
+  app-one-webapp:
+    build: ./app-one
+    container_name: app-one-service
+    restart: unless-stopped
+    # 【注意】不再需要 ports 設定，因為只有 Caddy 需要對外開放
+
+  # 第二個 FastAPI 應用
+  app-two-webapp:
+    build: ./app-two
+    container_name: app-two-service
+    restart: unless-stopped
+    # 【注意】這裡也不再需要 ports 設定
+
+volumes:
+  caddy_data:
+  caddy_config:
